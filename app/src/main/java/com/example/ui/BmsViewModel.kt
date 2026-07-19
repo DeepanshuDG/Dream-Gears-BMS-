@@ -493,9 +493,10 @@ class BmsViewModel : ViewModel() {
         _availableDevices.value = listOf(
             BmsDevice("bms1", "JBD-SmartBMS_16S", BmsBrand.JBD, "FA:4B:92:1C:32:E5", supportsWifi = true, rssi = -54),
             BmsDevice("bms2", "JK-B2A24S20P", BmsBrand.JK, "CD:12:0A:9E:FF:45", supportsWifi = true, rssi = -62),
-            BmsDevice("bms3", "DALY-LFP_250A", BmsBrand.DALY, "00:1A:7D:DA:71:02", supportsWifi = false, rssi = -78),
-            BmsDevice("bms4", "DGBMS-Pro_Edge", BmsBrand.SMART_BMS, "AA:BB:CC:DD:EE:FF", supportsWifi = true, rssi = -41),
-            BmsDevice("bms5", "JK-B1A8S10P_V2", BmsBrand.JK, "22:5E:AA:99:C1:B4", supportsWifi = false, rssi = -85)
+            BmsDevice("bms3", "DGBMS-Pro_128S", BmsBrand.SMART_BMS, "AA:BB:CC:DD:EE:FF", supportsWifi = true, rssi = -41),
+            BmsDevice("bms4", "DALY-LFP_32S", BmsBrand.DALY, "00:1A:7D:DA:71:02", supportsWifi = false, rssi = -78),
+            BmsDevice("bms5", "DGBMS-Ultra_96S", BmsBrand.SMART_BMS, "AA:BB:CC:DD:EE:FE", supportsWifi = true, rssi = -48),
+            BmsDevice("bms6", "JK-B1A8S10P_V2", BmsBrand.JK, "22:5E:AA:99:C1:B4", supportsWifi = false, rssi = -85)
         )
     }
 

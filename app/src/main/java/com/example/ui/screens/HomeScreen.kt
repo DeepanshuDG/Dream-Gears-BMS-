@@ -48,6 +48,9 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -343,7 +346,7 @@ fun HomeScreen(
                                 color = ElectricBlue
                             )
                             Text(
-                                text = "LFP Cell Avg: ${String.format("%.3f", voltage / 16)}V",
+                                text = "LFP Cell Avg: ${String.format("%.3f", if (cellVoltages.isNotEmpty()) voltage / cellVoltages.size else voltage / 16.0f)}V",
                                 fontSize = 10.sp,
                                 color = Color.Gray,
                                 modifier = Modifier.padding(top = 4.dp)
@@ -379,15 +382,60 @@ fun HomeScreen(
 
                 Spacer(modifier = Modifier.height(20.dp))
 
-                // 16 Cell Status Grid
+                // Dynamic cell status layout supporting up to 128S
+                val currentSeriesCount = cellVoltages.size
                 Text(
-                    text = "CELLS VOLTAGE MONITOR (16S PACK)",
+                    text = "CELLS VOLTAGE MONITOR (${currentSeriesCount}S PACK)",
                     fontSize = 12.sp,
                     fontWeight = FontWeight.Bold,
                     color = textColor,
                     letterSpacing = 1.sp,
                     modifier = Modifier.padding(horizontal = 4.dp, vertical = 8.dp)
                 )
+
+                // Optional pagination for high-S packs (> 16 cells)
+                val cellsPerPage = 16
+                val totalPages = (currentSeriesCount + cellsPerPage - 1) / cellsPerPage
+                var cellPage by remember(currentSeriesCount) { mutableStateOf(0) }
+
+                if (currentSeriesCount > cellsPerPage) {
+                    androidx.compose.foundation.lazy.LazyRow(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(bottom = 12.dp, start = 4.dp, end = 4.dp),
+                        horizontalArrangement = Arrangement.spacedBy(6.dp)
+                    ) {
+                        items(totalPages) { pageIdx ->
+                            val startCell = pageIdx * cellsPerPage + 1
+                            val endCell = minOf((pageIdx + 1) * cellsPerPage, currentSeriesCount)
+                            val isSelected = cellPage == pageIdx
+                            Box(
+                                modifier = Modifier
+                                    .clip(RoundedCornerShape(8.dp))
+                                    .background(if (isSelected) ElectricBlue else cardBg)
+                                    .border(1.dp, if (isSelected) ElectricBlue else borderColor, RoundedCornerShape(8.dp))
+                                    .clickable { cellPage = pageIdx }
+                                    .padding(horizontal = 12.dp, vertical = 8.dp)
+                            ) {
+                                Text(
+                                    text = "Cells $startCell-$endCell",
+                                    fontSize = 10.sp,
+                                    fontWeight = FontWeight.Bold,
+                                    color = if (isSelected) Color.White else subTextColor
+                                )
+                            }
+                        }
+                    }
+                }
+
+                val displayedCells = if (currentSeriesCount > cellsPerPage) {
+                    val startIdx = cellPage * cellsPerPage
+                    val endIdx = minOf(startIdx + cellsPerPage, currentSeriesCount)
+                    cellVoltages.subList(startIdx, endIdx)
+                } else {
+                    cellVoltages
+                }
+                val startIdxOffset = if (currentSeriesCount > cellsPerPage) cellPage * cellsPerPage else 0
 
                 LazyVerticalGrid(
                     columns = GridCells.Fixed(4),
@@ -401,10 +449,11 @@ fun HomeScreen(
                     verticalArrangement = Arrangement.spacedBy(8.dp),
                     horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
-                    itemsIndexed(cellVoltages) { index, cellVolt ->
+                    itemsIndexed(displayedCells) { index, cellVolt ->
+                        val realCellIndex = startIdxOffset + index
                         val cellBg = if (isDark) GridCellDark else GridCellLight
-                        // Simulate active balancing: show neon spark if cell voltage is highest (e.g. index 3 or index 9)
-                        val isBalancing = current > 0.1f && (index == 3 || index == 9 || cellVolt > 3.34f)
+                        // Simulate active balancing: show neon spark if cell voltage is highest (e.g. index 3 or index 9 or cell voltage > 3.34f)
+                        val isBalancing = current > 0.1f && (realCellIndex == 3 || realCellIndex == 9 || cellVolt > 3.34f)
                         
                         Box(
                             modifier = Modifier
@@ -424,7 +473,7 @@ fun HomeScreen(
                                     horizontalArrangement = Arrangement.Center
                                 ) {
                                     Text(
-                                        text = "#${index + 1}",
+                                        text = "#${realCellIndex + 1}",
                                         fontSize = 9.sp,
                                         fontWeight = FontWeight.Bold,
                                         color = subTextColor
