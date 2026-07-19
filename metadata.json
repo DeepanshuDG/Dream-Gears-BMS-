@@ -1,0 +1,6 @@
+{
+  "name": "Dream Gears",
+  "description": "Smart BMS connectivity and monitoring application for Dream Gears, featuring rich telemetry, controls, and parameter programming.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
